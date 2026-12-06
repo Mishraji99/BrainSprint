@@ -3,7 +3,7 @@
 **BrainSprint** is a fast-paced, interactive web trivia and quiz game built with HTML, CSS, and JavaScript. Players choose a topic and race against a 15-second countdown timer to answer multiple-choice questions and beat their personal high score.
 
 ## 🎮 Live Demo
-Play it directly in your browser: **[https://github.io](https://github.io)**
+Play it directly in your browser: https://mishraji99.github.io/BrainSprint/
 
 ## ✨ Features
 - **Multiple Categories**: Test your knowledge across Tech & Coding, Science & Space, and General Trivia.
