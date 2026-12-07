@@ -1,6 +1,6 @@
 
-
 const quizData = {
+
     tech: [
         {
             q: "What does HTML stand for?",
@@ -28,7 +28,7 @@ const quizData = {
             answer: 1
         },
         {
-            q: "Which symbol is used for comments in JavaScript?",
+            q: "Which symbol is used for single-line comments in JavaScript?",
             options: [
                 "<!-- -->",
                 "# comment",
@@ -46,6 +46,46 @@ const quizData = {
                 "Core Processing Utility"
             ],
             answer: 1
+        },
+        {
+            q: "Which HTML element creates a hyperlink?",
+            options: ["<link>", "<a>", "<href>", "<url>"],
+            answer: 1
+        },
+        {
+            q: "What does CSS stand for?",
+            options: [
+                "Creative Style System",
+                "Computer Style Sheets",
+                "Cascading Style Sheets",
+                "Colorful Styling System"
+            ],
+            answer: 2
+        },
+        {
+            q: "Which JavaScript value represents true or false?",
+            options: ["String", "Boolean", "Array", "Object"],
+            answer: 1
+        },
+        {
+            q: "What does DOM stand for?",
+            options: [
+                "Document Object Model",
+                "Data Operating Method",
+                "Digital Order Management",
+                "Document Oriented Module"
+            ],
+            answer: 0
+        },
+        {
+            q: "Which JavaScript method selects an element by its ID?",
+            options: [
+                "getElementById()",
+                "getElementsByClass()",
+                "selectById()",
+                "findElement()"
+            ],
+            answer: 0
         }
     ],
 
@@ -56,7 +96,7 @@ const quizData = {
             answer: 2
         },
         {
-            q: "What is the chemical symbol for water?",
+            q: "What is the chemical formula for water?",
             options: ["O2", "H2O", "CO2", "NaCl"],
             answer: 1
         },
@@ -76,7 +116,7 @@ const quizData = {
             answer: 2
         },
         {
-            q: "What is the speed of light approximately?",
+            q: "What is the approximate speed of light in a vacuum?",
             options: [
                 "300,000 km/s",
                 "150,000 km/s",
@@ -84,6 +124,36 @@ const quizData = {
                 "3,000 km/s"
             ],
             answer: 0
+        },
+        {
+            q: "Which is the largest planet in our Solar System?",
+            options: ["Earth", "Saturn", "Jupiter", "Neptune"],
+            answer: 2
+        },
+        {
+            q: "What is the SI unit of force?",
+            options: ["Joule", "Newton", "Watt", "Pascal"],
+            answer: 1
+        },
+        {
+            q: "Which cell organelle is known as the powerhouse of the cell?",
+            options: [
+                "Nucleus",
+                "Ribosome",
+                "Mitochondria",
+                "Cell membrane"
+            ],
+            answer: 2
+        },
+        {
+            q: "Approximately how long does Earth take to orbit the Sun?",
+            options: ["24 hours", "30 days", "365 days", "730 days"],
+            answer: 2
+        },
+        {
+            q: "At what temperature does pure water boil at sea level?",
+            options: ["50°C", "75°C", "100°C", "150°C"],
+            answer: 2
         }
     ],
 
@@ -114,7 +184,7 @@ const quizData = {
             answer: 2
         },
         {
-            q: "What is the hardest natural substance on Earth?",
+            q: "What is the hardest naturally occurring mineral?",
             options: ["Gold", "Iron", "Diamond", "Quartz"],
             answer: 2
         },
@@ -127,14 +197,55 @@ const quizData = {
                 "Altimeter"
             ],
             answer: 1
+        },
+        {
+            q: "Which is the largest animal on Earth?",
+            options: [
+                "African Elephant",
+                "Blue Whale",
+                "Giraffe",
+                "Great White Shark"
+            ],
+            answer: 1
+        },
+        {
+            q: "What is the currency of Japan?",
+            options: ["Won", "Yuan", "Yen", "Dollar"],
+            answer: 2
+        },
+        {
+            q: "What is the capital city of Australia?",
+            options: ["Sydney", "Melbourne", "Canberra", "Perth"],
+            answer: 2
+        },
+        {
+            q: "The Eiffel Tower is located in which country?",
+            options: ["Italy", "France", "Germany", "Spain"],
+            answer: 1
+        },
+        {
+            q: "Which is the largest continent by land area?",
+            options: ["Africa", "Europe", "Asia", "North America"],
+            answer: 2
         }
     ]
 };
 
 
-/* ==============================
-   DOM ELEMENTS
-================================ */
+/* ==========================================
+   2. QUIZ CONFIGURATION
+========================================== */
+
+const QUIZ_TIME = 15;
+
+const TOTAL_QUESTIONS = 10;
+
+const STORAGE_PREFIX = "brainsprint_best_";
+
+
+/* ==========================================
+   3. DOM ELEMENTS
+========================================== */
 
 const startScreen = document.getElementById("start-screen");
 const quizScreen = document.getElementById("quiz-screen");
@@ -159,15 +270,19 @@ const performanceMsg = document.getElementById("performance-msg");
 const highScoreBadge = document.getElementById("high-score-badge");
 
 
-/* ==============================
-   GAME VARIABLES
-================================ */
+/* ==========================================
+   4. GAME STATE
+========================================== */
 
 let currentQuestions = [];
-let currentIndex = 0;
-let score = 0;
 
-let timeLeft = 15;
+let currentCategory = "";
+
+let currentIndex = 0;
+let currentCorrectIndex = -1;
+
+let score = 0;
+let timeLeft = QUIZ_TIME;
 
 let timerInterval = null;
 let nextQuestionTimeout = null;
@@ -177,28 +292,98 @@ let gameActive = false;
 
 let bestScore = 0;
 
-try {
-    bestScore = Number(
-        localStorage.getItem("brainsprint_best")
-    ) || 0;
-} catch (error) {
-    console.warn("Local storage is unavailable.");
+
+/* ==========================================
+   5. STORAGE FUNCTIONS
+========================================== */
+
+function getBestScore(category) {
+
+    try {
+
+        return Number(
+            localStorage.getItem(STORAGE_PREFIX + category)
+        ) || 0;
+
+    } catch (error) {
+
+        console.warn("Local storage is unavailable.");
+        return 0;
+
+    }
 }
 
-highScoreBadge.textContent = `Best: ${bestScore}`;
+
+function saveBestScore(category, newScore) {
+
+    try {
+
+        localStorage.setItem(
+            STORAGE_PREFIX + category,
+            String(newScore)
+        );
+
+    } catch (error) {
+
+        console.warn("Could not save best score.");
+
+    }
+}
 
 
-/* ==============================
-   EVENT LISTENERS
-================================ */
+function updateBestScoreBadge() {
+
+    bestScore = getBestScore(currentCategory);
+
+    highScoreBadge.textContent = `Best: ${bestScore}`;
+
+}
+
+
+/* ==========================================
+   6. SHUFFLE UTILITY
+========================================== */
+
+function shuffleArray(array) {
+
+    const shuffled = [...array];
+
+    // Fisher-Yates shuffle algorithm
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [shuffled[i], shuffled[j]] =
+        [shuffled[j], shuffled[i]];
+
+    }
+
+    return shuffled;
+
+}
+
+
+/* ==========================================
+   7. EVENT LISTENERS
+========================================== */
 
 startBtn.addEventListener("click", startQuiz);
+
 restartBtn.addEventListener("click", restartQuiz);
 
+categorySelect.addEventListener("change", () => {
 
-/* ==============================
-   START QUIZ
-================================ */
+    currentCategory = categorySelect.value;
+
+    updateBestScoreBadge();
+
+});
+
+
+/* ==========================================
+   8. START QUIZ
+========================================== */
 
 function startQuiz() {
 
@@ -208,11 +393,26 @@ function startQuiz() {
     const chosenCategory = categorySelect.value;
 
     if (!quizData[chosenCategory]) {
+
         alert("Please select a valid category.");
         return;
+
     }
 
-    currentQuestions = [...quizData[chosenCategory]];
+    if (quizData[chosenCategory].length < TOTAL_QUESTIONS) {
+
+        alert("Not enough questions available.");
+        return;
+
+    }
+
+    currentCategory = chosenCategory;
+
+    // Shuffle question order for every new game
+
+    currentQuestions = shuffleArray(
+        quizData[currentCategory]
+    ).slice(0, TOTAL_QUESTIONS);
 
     currentIndex = 0;
     score = 0;
@@ -222,29 +422,36 @@ function startQuiz() {
 
     scoreEl.textContent = "Score: 0";
 
+    updateBestScoreBadge();
+
     startScreen.classList.add("hide");
     resultScreen.classList.add("hide");
     quizScreen.classList.remove("hide");
 
     loadQuestion();
+
 }
 
 
-/* ==============================
-   LOAD QUESTION
-================================ */
+/* ==========================================
+   9. LOAD QUESTION
+========================================== */
 
 function loadQuestion() {
 
     clearInterval(timerInterval);
+    clearTimeout(nextQuestionTimeout);
 
     if (!gameActive) return;
 
     questionLocked = false;
 
-    timeLeft = 15;
+    timeLeft = QUIZ_TIME;
+
+    currentCorrectIndex = -1;
 
     feedbackText.textContent = "";
+
     timerEl.textContent = `⏱️ ${timeLeft}s`;
 
     const qObj = currentQuestions[currentIndex];
@@ -259,28 +466,57 @@ function loadQuestion() {
 
     optionsContainer.innerHTML = "";
 
-    qObj.options.forEach((optText, idx) => {
+
+    // Attach correctness to each option before shuffling
+
+    const shuffledOptions = shuffleArray(
+
+        qObj.options.map((text, index) => ({
+
+            text: text,
+            isCorrect: index === qObj.answer
+
+        }))
+
+    );
+
+
+    // Find the correct answer's new position
+
+    currentCorrectIndex = shuffledOptions.findIndex(
+        option => option.isCorrect
+    );
+
+
+    // Render shuffled answer buttons
+
+    shuffledOptions.forEach((option, index) => {
 
         const btn = document.createElement("button");
 
         btn.className = "option-btn";
-        btn.textContent = optText;
+
+        btn.textContent = option.text;
 
         btn.addEventListener("click", () => {
-            checkAnswer(idx, btn);
+
+            checkAnswer(index, btn);
+
         });
 
         optionsContainer.appendChild(btn);
 
     });
 
+
     startTimer();
+
 }
 
 
-/* ==============================
-   TIMER
-================================ */
+/* ==========================================
+   10. TIMER
+========================================== */
 
 function startTimer() {
 
@@ -289,8 +525,10 @@ function startTimer() {
     timerInterval = setInterval(() => {
 
         if (!gameActive || questionLocked) {
+
             clearInterval(timerInterval);
             return;
+
         }
 
         timeLeft--;
@@ -302,15 +540,17 @@ function startTimer() {
             clearInterval(timerInterval);
 
             handleTimeout();
+
         }
 
     }, 1000);
+
 }
 
 
-/* ==============================
-   CHECK ANSWER
-================================ */
+/* ==========================================
+   11. CHECK ANSWER
+========================================== */
 
 function checkAnswer(selectedIndex, selectedBtn) {
 
@@ -320,15 +560,17 @@ function checkAnswer(selectedIndex, selectedBtn) {
 
     clearInterval(timerInterval);
 
-    const correctIndex = currentQuestions[currentIndex].answer;
-
-    const allBtns = optionsContainer.querySelectorAll(".option-btn");
+    const allBtns =
+        optionsContainer.querySelectorAll(".option-btn");
 
     allBtns.forEach(btn => {
+
         btn.disabled = true;
+
     });
 
-    if (selectedIndex === correctIndex) {
+
+    if (selectedIndex === currentCorrectIndex) {
 
         selectedBtn.classList.add("correct");
 
@@ -336,27 +578,33 @@ function checkAnswer(selectedIndex, selectedBtn) {
 
         scoreEl.textContent = `Score: ${score}`;
 
-        feedbackText.textContent = "✓ Correct! Great work.";
+        feedbackText.textContent =
+            "✓ Correct! Great work.";
+
         feedbackText.style.color = "#15803d";
 
     } else {
 
         selectedBtn.classList.add("wrong");
 
-        allBtns[correctIndex].classList.add("correct");
+        allBtns[currentCorrectIndex].classList.add("correct");
 
-        feedbackText.textContent = "✕ Incorrect. Keep going!";
+        feedbackText.textContent =
+            "✕ Incorrect. Keep going!";
+
         feedbackText.style.color = "#dc2626";
 
     }
 
+
     nextQuestionTimeout = setTimeout(nextStep, 1200);
+
 }
 
 
-/* ==============================
-   TIMEOUT
-================================ */
+/* ==========================================
+   12. TIMEOUT HANDLING
+========================================== */
 
 function handleTimeout() {
 
@@ -364,26 +612,38 @@ function handleTimeout() {
 
     questionLocked = true;
 
-    const correctIndex = currentQuestions[currentIndex].answer;
-
-    const allBtns = optionsContainer.querySelectorAll(".option-btn");
+    const allBtns =
+        optionsContainer.querySelectorAll(".option-btn");
 
     allBtns.forEach(btn => {
+
         btn.disabled = true;
+
     });
 
-    allBtns[correctIndex].classList.add("correct");
 
-    feedbackText.textContent = "Time's up! Try the next one.";
+    // Highlight the correct answer in its shuffled position
+
+    if (currentCorrectIndex !== -1) {
+
+        allBtns[currentCorrectIndex].classList.add("correct");
+
+    }
+
+    feedbackText.textContent =
+        "Time's up! Try the next one.";
+
     feedbackText.style.color = "#b45309";
 
+
     nextQuestionTimeout = setTimeout(nextStep, 1200);
+
 }
 
 
-/* ==============================
-   NEXT QUESTION
-================================ */
+/* ==========================================
+   13. NEXT QUESTION
+========================================== */
 
 function nextStep() {
 
@@ -402,12 +662,13 @@ function nextStep() {
         endQuiz();
 
     }
+
 }
 
 
-/* ==============================
-   END QUIZ
-================================ */
+/* ==========================================
+   14. END QUIZ
+========================================== */
 
 function endQuiz() {
 
@@ -425,8 +686,12 @@ function endQuiz() {
     finalScore.textContent =
         `${score} / ${currentQuestions.length}`;
 
+
+    // Performance messages
+
     const percentage =
         (score / currentQuestions.length) * 100;
+
 
     if (percentage === 100) {
 
@@ -455,28 +720,25 @@ function endQuiz() {
 
     }
 
+
+    // Save category-specific best score
+
     if (score > bestScore) {
 
         bestScore = score;
 
-        try {
-            localStorage.setItem(
-                "brainsprint_best",
-                bestScore
-            );
-        } catch (error) {
-            console.warn("Could not save best score.");
-        }
+        saveBestScore(currentCategory, bestScore);
 
     }
 
-    highScoreBadge.textContent = `Best: ${bestScore}`;
+    updateBestScoreBadge();
+
 }
 
 
-/* ==============================
-   RESTART QUIZ
-================================ */
+/* ==========================================
+   15. RESTART QUIZ
+========================================== */
 
 function restartQuiz() {
 
@@ -487,8 +749,12 @@ function restartQuiz() {
     questionLocked = false;
 
     currentQuestions = [];
+
     currentIndex = 0;
+    currentCorrectIndex = -1;
+
     score = 0;
+    timeLeft = QUIZ_TIME;
 
     resultScreen.classList.add("hide");
     quizScreen.classList.add("hide");
@@ -496,9 +762,28 @@ function restartQuiz() {
 
     scoreEl.textContent = "Score: 0";
 
+    questionCount.textContent = "Q 1/10";
+
     progressBar.style.width = "0%";
 
     feedbackText.textContent = "";
-    timerEl.textContent = "⏱️ 15s";
-                }
-            
+
+    timerEl.textContent = `⏱️ ${QUIZ_TIME}s`;
+
+    updateBestScoreBadge();
+
+}
+
+
+/* ==========================================
+   16. INITIALIZE GAME
+========================================== */
+
+currentCategory = categorySelect.value;
+
+updateBestScoreBadge();
+
+console.log("BrainSprint Quiz Engine initialized successfully.");
+console.log("Available categories:", Object.keys(quizData));
+console.log("Questions per category:", TOTAL_QUESTIONS);
+                
