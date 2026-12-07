@@ -1,24 +1,66 @@
-# ⚡ BrainSprint
+⚡ BrainSprint — Speed Quiz
 
-**BrainSprint** is a fast-paced, interactive web trivia and quiz game built with HTML, CSS, and JavaScript. Players choose a topic and race against a 15-second countdown timer to answer multiple-choice questions and beat their personal high score.
+This is an interactive quiz game developed with the help of HTML, CSS and JavaScript. The quiz has multiple questions across various categories.
 
-## 🎮 Live Demo
-Play it directly in your browser: https://mishraji99.github.io/BrainSprint/
+🎮 Features
 
-## ✨ Features
-- **Multiple Categories**: Test your knowledge across Tech & Coding, Science & Space, and General Trivia.
-- **15-Second Countdown Timer**: Adds speed and challenge to every question.
-- **Instant Feedback**: Highlights correct and wrong answers immediately with a live progress bar.
-- **High Score Tracking**: Automatically saves your best score in the browser using `localStorage`.
+- 3 quiz categories to choose from:
+  - Technology and Coding
+  - Science and Space
+  - General Knowledge 
+- 15-second timer for answering each question
+- Correct and Incorrect Answer Messages 
+- Points Tracker 
+- Countdown Timer 
+- Progress Bar  
+- Highest Score saved using localStorage browser API 
+- Play Again Option  
+- Minimalistic and Responsive User Interface 
 
-## 🕹️ How to Play
-1. Open the live demo link above.
-2. Select a quiz category from the dropdown menu and click **Start Sprint**.
-3. Answer each question before the 15-second timer runs out.
-4. View your final score at the end and click **Play Again** to beat your record!
+🛠️ Technologies Used
 
-## 🛠️ Built With
-- HTML5
-- CSS3
-- Vanilla JavaScript
+- HTML5 - Markup Language 
+- CSS3 - Styling and responsive Design 
+- JavaScript - Quiz Logic Implementation 
+- localStorage Browser API - Saving Data Locally
 
+📚 Questions Sources
+
+The quiz questions are hard coded into JavaScript code (script.js) and are mostly related to general Technology, Coding, Science, and Space information.
+
+🚀 How To Run 
+
+1. Clone/download this repository.
+2. Go to the cloned repository.
+3. Double click "index.html".
+4. Choose a Category
+5. Start sprint 
+
+No other dependencies and installations needed.
+
+🏆 Best Score
+
+The maximum score of the player will be saved in browser localStorage under the key "brainsprint_best".
+
+The score will persist as long as there isn't a reset or clean of the browser Site Data.
+
+📂 Repository Structure
+
+BrainSprint/
+│
+├── index.html
+├── style.css
+├── script.js
+└── README.md 
+
+🌐 Live Version 
+
+"Play BrainSprint" https://mishraji99.github.io/BrainSprint/
+
+💻 Code 
+
+"Source Code on GitHub" https://github.com/Mishraji99/BrainSprint
+
+---
+
+Made using HTML, CSS and JS.
